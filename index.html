@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>2M Game Lobby</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: 'Pyidaungsu', system-ui, sans-serif; }
+  body { background: #f5efe0; color: #4a3508; padding-bottom: 95px; overflow-x: hidden; max-width: 500px; margin: 0 auto; min-height: 100vh; }
+
+  .topbar { position: sticky; top: 0; z-index: 30; height: 60px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(180deg,#fdfbf5 0%,#f5efe0 100%); border-bottom: 1px solid rgba(180,140,50,0.2); }
+  .top-left { display: flex; align-items: center; gap: 10px; }
+  .menu-icon { font-size: 26px; color: #a67c1e; cursor: pointer; font-weight: bold; }
+  .logo { background: linear-gradient(135deg,#b71c1c,#f5b942); color: #fff; font-weight: 900; font-size: 16px; padding: 4px 12px; border-radius: 8px; border: 1.5px solid #ffe08a; }
+  .top-right { display: flex; align-items: center; gap: 6px; }
+  .user-wallet { display: flex; flex-direction: column; align-items: flex-end; }
+  .username { font-size: 16px; font-weight: 700; line-height: 1; }
+  .balance-pill { display: flex; align-items: center; gap: 4px; background: #fff8e7; border: 1px solid #d4af37; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #8a620b; margin-top: 4px; }
+  .coin-icon { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 30% 30%,#fff3a1,#e5a419); border: 1px solid #b8860b; display: inline-block; }
+  .top-btn { width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid #c9a449; background: #fcf3dc; color: #8a620b; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+  .category-bar { display: flex; gap: 8px; padding: 10px 12px; overflow-x: auto; scrollbar-width: none; }
+  .category-bar::-webkit-scrollbar { display: none; }
+  .cat-item { flex: 0 0 auto; width: 78px; height: 82px; background: linear-gradient(180deg,#fffdf8,#efe2c4); border: 1.5px solid #d4b46a; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+  .cat-item.active { background: linear-gradient(180deg,#a88434,#7a5a10); border-color: #ffd97d; }
+  .cat-icon { font-size: 28px; line-height: 1; }
+  .cat-label { font-size: 11px; font-weight: 700; color: #5c430e; }
+  .cat-item.active .cat-label { color: #fff; }
+
+  .section-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 14px 10px; }
+  .section-title { display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 800; color: #7a5c13; }
+  .count-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #7a5c13; font-weight: 600; }
+  .count-pill { background: linear-gradient(180deg,#b58c34,#8a620b); color: #fff; padding: 2px 12px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+
+  .game-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; padding: 0 12px 16px; }
+  .game-card { position: relative; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: #2a1e08; border: 1.5px solid #e0c26c; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; }
+  .game-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .game-title { position: relative; z-index: 2; background: linear-gradient(180deg,transparent,rgba(0,0,0,0.9)); color: #fff; font-size: 10px; font-weight: 800; text-align: center; padding: 16px 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge-top { position: absolute; top: 4px; right: 4px; z-index: 2; background: rgba(0,0,0,0.6); color: #fff; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 4px; }
+
+  .float-right { position: fixed; right: 12px; bottom: 100px; z-index: 50; }
+  .float-btn { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; background: radial-gradient(circle at 30% 30%,#3a8ee6,#185abd); cursor: pointer; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .notif-dot { position: absolute; top: -2px; right: -2px; background: #ff3b30; color: #fff; font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fff; }
+
+  .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; max-width: 500px; margin: 0 auto; height: 76px; background: linear-gradient(180deg,#c9a85c 0%,#9e7a24 100%); border-top: 2px solid #fff3c4; border-radius: 20px 20px 0 0; display: grid; grid-template-columns: repeat(5,1fr); align-items: center; z-index: 60; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #fff5d6; font-size: 11px; font-weight: 700; cursor: pointer; position: relative; padding-top: 6px; }
+  .nav-icon { font-size: 22px; }
+  .nav-center-wrap { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .center-bubble { position: absolute; top: -40px; width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle at 30% 30%,#fff,#d4b46a 80%,#8a620b); border: 3px solid #fff5d6; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .center-amount { position: absolute; top: -54px; background: linear-gradient(90deg,#f5b942,#ff9800); color: #fff; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; border: 1px solid #fff; white-space: nowrap; }
+  .bonus-badge { position: absolute; top: -8px; right: 6px; background: #d47a1c; color: #fff; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 6px; border: 1px solid #fff; }
+
+  .drawer-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: min(75vw, 300px); z-index: 100; background: #262b28; transform: translateX(-105%); transition: transform 0.28s; overflow-y: auto; padding: 12px 10px 20px; }
+  .drawer.open { transform: translateX(0); }
+  .d-item { width: 100%; border: 0; border-radius: 10px; background: #3a403c; color: #eef3f1; padding: 13px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700; cursor: pointer; text-align: left; }
+  .d-item .left { display: flex; align-items: center; gap: 10px; }
+  .d-ico { font-size: 20px; }
+  .d-arrow { font-size: 13px; color: #ffd97d; font-weight: 800; }
+  .d-item.danger { background: #5a3a38; color: #ffd6d3; }
+  .d-sub { display: none; flex-direction: column; gap: 4px; margin: -4px 0 8px 0; padding-left: 14px; }
+  .d-sub.open { display: flex; }
+  .d-sub button { border: 0; background: #2f3532; color: #b8c4be; text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 120; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-backdrop.open { display: flex; }
+  .game-modal { width: 100%; max-width: 340px; background: #fffaf0; border: 2px solid #d4af37; border-radius: 18px; padding: 18px; text-align: center; position: relative; }
+  .modal-close { position: absolute; top: 8px; right: 10px; background: none; border: 0; font-size: 22px; color: #8a620b; cursor: pointer; }
+  .modal-game-art { width: 110px; height: 110px; border-radius: 18px; margin: 0 auto 12px; border: 2px solid #d4af37; overflow: hidden; }
+  .modal-title { font-size: 18px; font-weight: 800; color: #5a3e05; margin-bottom: 6px; }
+  .modal-desc { font-size: 13px; color: #8e7a4a; margin-bottom: 16px; line-height: 1.6; text-align: left; }
+  .modal-play-btn { width: 100%; height: 46px; border: 0; border-radius: 12px; background: linear-gradient(180deg,#d4aa4d,#a67c1e); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+
+  /* ===== GAME RECORDING (မှတ်တမ်း) ===== */
+  .rec-backdrop { position: fixed; inset: 0; z-index: 160; background: rgba(0,0,0,0.75); display: none; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; }
+  .rec-backdrop.open { display: flex; }
+  .rec-card { width: 100%; max-width: 400px; background: #fff; border-radius: 16px; padding: 16px; position: relative; margin: auto; }
+  .rec-close { position: absolute; top: 8px; right: 12px; background: none; border: 0; font-size: 24px; color: #888; cursor: pointer; }
+  .rec-title { font-size: 20px; font-weight: 900; color: #1f2937; text-align: center; margin-bottom: 14px; }
+  .rec-label { font-size: 14px; font-weight: 700; color: #374151; margin-bottom: 6px; display: block; }
+  .rec-input, .rec-select { width: 100%; height: 44px; border: 1px solid #d1d5db; border-radius: 10px; padding: 0 12px; font-size: 14px; color: #1f2937; background: #fff; margin-bottom: 14px; }
+  .rec-search { display: flex; align-items: center; border: 1px solid #d1d5db; border-radius: 10px; margin-bottom: 14px; overflow: hidden; }
+  .rec-search span { padding: 0 10px; font-size: 16px; color: #6b7280; }
+  .rec-search input { flex: 1; height: 44px; border: 0; outline: none; font-size: 14px; padding: 0 8px; }
+  .rec-submit { width: 100%; height: 48px; border: 0; border-radius: 10px; background: #1f78d1; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; margin-bottom: 14px; }
+  .rec-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .rec-item { display: flex; align-items: center; justify-content: space-between; background: #f3f4f6; border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  .rec-item .info { display: flex; flex-direction: column; gap: 2px; }
+  .rec-item .info b { font-size: 13px; color: #1f2937; }
+  .rec-item .info small { font-size: 11px; color: #6b7280; }
+  .rec-item .win { font-size: 13px; font-weight: 800; color: #16a34a; }
+  .rec-item .lose { font-size: 13px; font-weight: 800; color: #dc2626; }
+
+  /* ===== GAME DETAIL (အသေးစိတ်) ===== */
+  .detail-backdrop { position: fixed; inset: 0; z-index: 170; background: rgba(0,0,0,0.75); display: none; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; }
+  .detail-backdrop.open { display: flex; }
+  .detail-card { width: 100%; max-width: 400px; background: #fff; border-radius: 16px; padding: 16px; position: relative; margin: auto; }
+  .detail-close { position: absolute; top: 8px; right: 12px; background: #ef4444; color: #fff; border: 0; width: 34px; height: 34px; border-radius: 8px; font-size: 18px; cursor: pointer; }
+  .detail-title { font-size: 20px; font-weight: 900; color: #1f2937; text-align: center; margin-bottom: 14px; }
+  .detail-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 0; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+  .detail-row .k { font-weight: 700; color: #374151; min-width: 140px; }
+  .detail-row .v { color: #16a34a; font-weight: 700; flex: 1; word-break: break-all; }
+
+  .wheel-backdrop { position: fixed; inset: 0; z-index: 150; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .wheel-backdrop.open { display: flex; }
+  .wheel-card { width: 100%; max-width: 360px; background: #fffaf0; border: 2px solid #d4af37; border-radius: 20px; padding: 18px; text-align: center; position: relative; }
+  .wheel-close { position: absolute; top: 8px; right: 12px; background: none; border: 0; font-size: 24px; color: #8a620b; cursor: pointer; }
+  .wheel-title { font-size: 18px; font-weight: 900; color: #7a5c13; margin-bottom: 6px; }
+  .wheel-sub { font-size: 12px; color: #9a7b36; margin-bottom: 10px; }
+  .wheel-wrap { position: relative; width: min(70vw, 250px); aspect-ratio: 1/1; margin: 0 auto 14px; }
+  .wheel-pointer { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 26px solid #e53935; z-index: 5; }
+  #wheelCanvas { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #f5b942; box-shadow: 0 0 0 4px #fff8dc; transition: transform 4s cubic-bezier(0.15,0.85,0.25,1); }
+  .wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 30% 30%,#fff,#d4af37); border: 3px solid #8a620b; display: flex; align-items: center; justify-content: center; font-size: 18px; z-index: 4; pointer-events: none; }
+  .spin-btn { width: 100%; height: 48px; border: 0; border-radius: 14px; background: linear-gradient(180deg,#ff8f00,#e65100); color: #fff; font-size: 17px; font-weight: 900; cursor: pointer; }
+  .spin-btn:disabled { opacity: 0.6; }
+  .wheel-result { margin-top: 12px; font-size: 15px; font-weight: 800; color: #1b8a4a; min-height: 22px; }
+
+  .toast { position: fixed; left: 50%; bottom: 95px; transform: translateX(-50%); background: rgba(40,25,0,0.92); color: #ffd97d; border: 1px solid #d4af37; padding: 8px 16px; border-radius: 999px; font-size: 13px; z-index: 200; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-left">
+    <div class="menu-icon" onclick="toggleDrawer()">☰</div>
+    <div class="logo">2M</div>
+  </div>
+  <div class="top-right">
+    <div class="user-wallet">
+      <div class="username">👤</div>
+      <div class="balance-pill"><span class="coin-icon"></span><span>K 9.49</span></div>
+    </div>
+    <div class="top-btn" onclick="toast('ပိုက်ဆံအိတ်')">💰</div>
+    <div class="top-btn" onclick="openRecords()" title="မှတ်တမ်း">📋</div>
+    <div class="top-btn" onclick="toggleFullscreen()" title="Fullscreen">⛶</div>
+  </div>
+</header>
+
+<div class="category-bar">
+  <div class="cat-item active" onclick="selectCat(this)"><div class="cat-icon">🔥</div><div class="cat-label" data-i18n="hot">ဟော့</div></div>
+  <div class="cat-item" onclick="selectCat(this)"><div class="cat-icon">🎰</div><div class="cat-label" data-i18n="game">ဂိမ်း</div></div>
+  <div class="cat-item" onclick="selectCat(this)"><div class="cat-icon">🐟</div><div class="cat-label" data-i18n="fish">ငါးပစ်</div></div>
+  <div class="cat-item" onclick="selectCat(this)"><div class="cat-icon">🎲</div><div class="cat-label" data-i18n="live">တိုက်ရိုက်</div></div>
+  <div class="cat-item" onclick="selectCat(this)"><div class="cat-icon">🃏</div><div class="cat-label" data-i18n="card">ကတ်</div></div>
+</div>
+
+<div class="section-head">
+  <div class="section-title"><span>🔥</span><span id="catTitle">ဟော့</span></div>
+  <div class="count-badge"><span data-i18n="countLbl">ပွဲမြည့်ရန်</span><span class="count-pill">51</span></div>
+</div>
+
+<div class="game-grid" id="gameGrid"></div>
+
+<div class="float-right">
+  <div class="float-btn" onclick="openTelegram()">🎧<span class="notif-dot">2</span></div>
+</div>
+
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="selectNav(this)"><span class="nav-icon">🏠</span><span data-i18n="home">ပင်မ</span></div>
+  <div class="nav-item" onclick="selectNav(this)"><span class="nav-icon">🎁</span><span data-i18n="promo">ပရိုမိုးရှင်း</span></div>
+  <div class="nav-center-wrap" onclick="toast('ဖိတ်ခေါ်ရန်')">
+    <div class="center-amount">50,000K</div>
+    <div class="center-bubble">👥</div>
+    <span style="font-size:11px;margin-top:28px;font-weight:800;color:#fff5d6;" data-i18n="invite">ဖိတ်ခေါ်ရန်</span>
+  </div>
+  <div class="nav-item" onclick="selectNav(this)"><span class="bonus-badge">+30%</span><span class="nav-icon">💵</span><span data-i18n="deposit">ငွေသွင်း</span></div>
+  <div class="nav-item" onclick="selectNav(this)"><span class="nav-icon">👤</span><span data-i18n="account">အကောင့်</span></div>
+</nav>
+
+<div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleDrawer()"></div>
+<aside id="drawerMenu" class="drawer">
+  <button class="d-item" onclick="toast('ငွေသွင်း')"><span class="left"><span class="d-ico">👛</span><span data-i18n="deposit">ငွေသွင်း</span></span></button>
+  <button class="d-item" onclick="toast('ငွေထုတ်')"><span class="left"><span class="d-ico">💵</span><span data-i18n="withdraw">ငွေထုတ်</span></span></button>
+  <button class="d-item" onclick="toast('ပရိုမိုးရှင်း')"><span class="left"><span class="d-ico">🎁</span><span data-i18n="promo">ပရိုမိုးရှင်း</span></span></button>
+  <button class="d-item" onclick="openWheel()"><span class="left"><span class="d-ico">🎡</span><span data-i18n="signupBonus">အကောင့်ဖွင့်ဘောနပ်</span></span><span class="d-arrow">🎁</span></button>
+  <button class="d-item" onclick="openRecords()"><span class="left"><span class="d-ico">📋</span><span>မှတ်တမ်း</span></span></button>
+  <button class="d-item" onclick="toast('အကောင့်')"><span class="left"><span class="d-ico">👤</span><span data-i18n="account">အကောင့်</span></span><span class="d-arrow">✓</span></button>
+
+  <button class="d-item" onclick="toggleSub('subGame')"><span class="left"><span class="d-ico">🎮</span><span data-i18n="gameCenter">ဂိမ်းစင်တာ</span></span><span class="d-arrow">⌄</span></button>
+  <div id="subGame" class="d-sub">
+    <button onclick="toast('Slot')" data-i18n="slots">Slot ဂိမ်းများ</button>
+    <button onclick="toast('Live Casino')">Live Casino</button>
+    <button onclick="toast('Fish')" data-i18n="fishGames">ငါးပစ်ဂိမ်း</button>
+  </div>
+
+  <button class="d-item" onclick="openTelegram()">
+    <span class="left"><span class="d-ico">🎧</span><span data-i18n="support">ဧည့်ဝန်ဆောင်မှု</span></span>
+    <span class="d-arrow">@Joanne007007</span>
+  </button>
+  <button class="d-item" onclick="toast('Help')"><span class="left"><span class="d-ico">❓</span><span data-i18n="help">ကူညီရေးစင်တာ</span></span></button>
+
+  <button class="d-item" onclick="toggleSub('subLang')">
+    <span class="left"><span class="d-ico">🌐</span><span data-i18n="language">ဘာသာစကား</span></span>
+    <span class="d-arrow" id="langLbl">မြန်မာ ▾</span>
+  </button>
+  <div id="subLang" class="d-sub">
+    <button onclick="setLang('my')">မြန်မာ</button>
+    <button onclick="setLang('en')">English</button>
+  </div>
+
+  <button class="d-item danger" onclick="toast('ထွက်မည်')"><span class="left"><span class="d-ico">🚪</span><span data-i18n="logout">ထွက်မည်</span></span></button>
+</aside>
+
+<!-- GAME MODAL -->
+<div id="gameModalBackdrop" class="modal-backdrop" onclick="closeGameModal()">
+  <div class="game-modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeGameModal()">✕</button>
+    <div id="modalGameArt" class="modal-game-art"></div>
+    <div id="modalTitle" class="modal-title"></div>
+    <div id="modalDesc" class="modal-desc"></div>
+    <button class="modal-play-btn" onclick="startGame()">ကစားမည်</button>
+  </div>
+</div>
+
+<!-- WHEEL -->
+<div id="wheelBackdrop" class="wheel-backdrop" onclick="closeWheel()">
+  <div class="wheel-card" onclick="event.stopPropagation()">
+    <button class="wheel-close" onclick="closeWheel()">✕</button>
+    <div class="wheel-title" id="wheelTitle">🎡 အကောင့်ဖွင့်ဘောနပ်</div>
+    <div class="wheel-sub" id="wheelSub">ကံစမ်းမဲ လှည့်ပြီး ဆုလာဘ် ရယူပါ</div>
+    <div class="wheel-wrap">
+      <div class="wheel-pointer"></div>
+      <canvas id="wheelCanvas" width="400" height="400"></canvas>
+      <div class="wheel-center">🎁</div>
+    </div>
+    <button id="spinBtn" class="spin-btn" onclick="spinWheel()">လှည့်မည်</button>
+    <div id="wheelResult" class="wheel-result"></div>
+  </div>
+</div>
+
+<!-- ===== GAME RECORDING (မှတ်တမ်း) ===== -->
+<div id="recBackdrop" class="rec-backdrop" onclick="closeRecords()">
+  <div class="rec-card" onclick="event.stopPropagation()">
+    <button class="rec-close" onclick="closeRecords()">✕</button>
+    <div class="rec-title">ဂိမ်းမှတ်တမ်း</div>
+
+    <label class="rec-label">ရက်အလိုက် ရှာရန်</label>
+    <select class="rec-select">
+      <option>နာရီဝက်</option>
+      <option>နာရီ</option>
+      <option>နေ့</option>
+      <option>ရက်သတ္တပတ်</option>
+    </select>
+
+    <label class="rec-label">ပွဲကုဒ်နံပါတ်နဲ့ ရှာရန်</label>
+    <div class="rec-search">
+      <span>🔍</span>
+      <input type="text" placeholder="ပွဲကုဒ်နံပါတ် ထည့်ပါ...">
+    </div>
+
+    <label class="rec-label">ရလဒ် ပြသရန်</label>
+    <select class="rec-select">
+      <option>အားလုံး</option>
+      <option>အနိုင်</option>
+      <option>အရှုံး</option>
+    </select>
+
+    <label class="rec-label">ပြသမည့် အရေအတွက်</label>
+    <select class="rec-select">
+      <option>50</option>
+      <option>100</option>
+      <option>200</option>
+    </select>
+
+    <label class="rec-label">အချိန်ဇုန်</label>
+    <select class="rec-select">
+      <option>+08:00 (မြန်မာ)</option>
+      <option>+06:30</option>
+      <option>+07:00</option>
+    </select>
+
+    <button class="rec-submit" onclick="toast('ရှာဖွေနေသည်...')">ရှာဖွေမည်</button>
+
+    <label class="rec-label">ဘာသာစကား</label>
+    <select class="rec-select">
+      <option>မြန်မာ</option>
+      <option>English</option>
+    </select>
+
+    <div class="rec-list" id="recList"></div>
+  </div>
+</div>
+
+<!-- ===== GAME DETAIL (အသေးစိတ်) ===== -->
+<div id="detailBackdrop" class="detail-backdrop" onclick="closeDetail()">
+  <div class="detail-card" onclick="event.stopPropagation()">
+    <button class="detail-close" onclick="closeDetail()">✕</button>
+    <div class="detail-title">ဂိမ်းအသေးစိတ်</div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+function openTelegram() {
+  const url = "https://t.me/Joanne007007";
+  try { window.open(url, "_blank"); } catch (e) { window.location.href = url; }
+  toast("Telegram သို့ ပို့နေသည်...");
+}
+
+function toggleFullscreen() {
+  const el = document.documentElement;
+  if (!document.fullscreenElement) {
+    if (el.requestFullscreen) el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    else if (el.msRequestFullscreen) el.msRequestFullscreen();
+  } else {
+    if (document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+}
+
+function toggleDrawer() {
+  document.getElementById('drawerMenu').classList.toggle('open');
+  document.getElementById('drawerBackdrop').classList.toggle('open');
+}
+function toggleSub(id) { document.getElementById(id).classList.toggle('open'); }
+
+const i18n = {
+  my: {
+    hot:"ဟော့", game:"ဂိမ်း", fish:"ငါးပစ်", live:"တိုက်ရိုက်", card:"ကတ်",
+    countLbl:"ပွဲမြည့်ရန်", home:"ပင်မ", promo:"ပရိုမိုးရှင်း", invite:"ဖိတ်ခေါ်ရန်",
+    deposit:"ငွေသွင်း", withdraw:"ငွေထုတ်", account:"အကောင့်",
+    signupBonus:"အကောင့်ဖွင့်ဘောနပ်", gameCenter:"ဂိမ်းစင်တာ",
+    slots:"Slot ဂိမ်းများ", fishGames:"ငါးပစ်ဂိမ်း",
+    support:"ဧည့်ဝန်ဆောင်မှု", help:"ကူညီရေးစင်တာ",
+    language:"ဘာသာစကား", logout:"ထွက်မည်",
+    wheelTitle:"🎡 အကောင့်ဖွင့်ဘောနပ်", wheelSub:"ကံစမ်းမဲ လှည့်ပြီး ဆုလာဘ် ရယူပါ", spin:"လှည့်မည်"
+  },
+  en: {
+    hot:"Hot", game:"Game", fish:"Fish", live:"Live", card:"Card",
+    countLbl:"Total", home:"Home", promo:"Promotion", invite:"Invite",
+    deposit:"Deposit", withdraw:"Withdraw", account:"Account",
+    signupBonus:"Signup Bonus", gameCenter:"Game Center",
+    slots:"Slot Games", fishGames:"Fish Games",
+    support:"Support", help:"Help Center",
+    language:"Language", logout:"Logout",
+    wheelTitle:"🎡 Signup Bonus", wheelSub:"Spin and win rewards", spin:"SPIN"
+  }
+};
+let currentLang = 'my';
+function setLang(lang) {
+  currentLang = lang;
+  document.getElementById('langLbl').innerText = (lang === 'my' ? 'မြန်မာ' : 'English') + ' ▾';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (i18n[lang][k]) el.innerText = i18n[lang][k];
+  });
+  const active = document.querySelector('.cat-item.active');
+  if (active) document.getElementById('catTitle').innerText = active.querySelector('.cat-label').innerText;
+  document.getElementById('wheelTitle').innerText = i18n[lang].wheelTitle;
+  document.getElementById('wheelSub').innerText = i18n[lang].wheelSub;
+  document.getElementById('spinBtn').innerText = i18n[lang].spin;
+  toast(lang === 'my' ? 'မြန်မာ' : 'English');
+}
+
+const games = [
+  { title:"Gates of Olympus Super...", img:"Gates of Olympus.jpg", badge:"", desc:"ဇုစ်ဘုရားဂိမ်း — လျှပ်စီးလက်နက်နဲ့ ဆုကြီးရှာပါ။ 1000x အထိ ရနိုင်သည်။" },
+  { title:"Golden Century (88 Line)", img:"Golden Century.jpg", badge:"", desc:"ရွှေခေတ်ဂိမ်း — မင်းကြီးရဲ့ ရွှေပြည်မှာ 88 လိုင်းနဲ့ ဆုရှာပါ။" },
+  { title:"Fortune Gems 2", img:"Fortune Gems 2.jpg", badge:"15x", desc:"ကျောက်မျက်ရတနာဂိမ်း — 15x ဆုကြီးနဲ့ ရွှေဘီလူးမျက်နှာ။" },
+  { title:"African Buffalo", img:"African Buffalo.jpg", badge:"", desc:"ကျွဲဂိမ်း — အာဖရိကကျွဲ ၃ ကောင် ပေါ်ရင် ဆုကြီးရမယ်။" },
+  { title:"Fortune Garuda 500", img:"Fortune Garuda 500.jpg", badge:"JL", desc:"ဂဠုန်ငှက်ဂိမ်း — ရွှေဂဠုန်ငှက်နဲ့ 500x ဆုကြီး။" },
+  { title:"Aztec Treasure", img:"Aztec Treasure.jpg", badge:"JL", desc:"အာဇတက်ရတနာဂိမ်း — ရှေးဟောင်းရတနာများ ရှာဖွေပါ။" },
+  { title:"Super Ace", img:"Super Ace.jpg", badge:"JL", desc:"စူပါအေ့စ်ဂိမ်း — ကတ်အေ့စ်နဲ့ ဆုကြီးရယူပါ။" },
+  { title:"Fortune Coins 2", img:"Fortune Coins 2.jpg", badge:"JL", desc:"ရွှေဒင်္ဂါးဂိမ်း — ဒင်္ဂါးများစုပြီး ဆုကြီးရယူပါ။" },
+  { title:"Mahjong Ways 2", img:"Mahjong Ways 2.jpg", badge:"", desc:"မဟ်ဂျုံးဂိမ်း — ကျောက်ပျဉ်ကတ်များနဲ့ ဆုရှာပါ။" },
+  { title:"Sugar Rush", img:"Sugar Rush.jpg", badge:"", desc:"သကြားလုံးဂိမ်း — အရောင်စုံသကြားလုံးများနဲ့ ဆုရှာပါ။" },
+  { title:"Chinese New Year Moreways", img:"Chinese New Year Moreways.jpg", badge:"10000x", desc:"တရုတ်နှစ်သစ်ဂိမ်း — ခြင်္သေ့ကခုန်ပြီး 10000x ဆုကြီး။" },
+  { title:"1000 Olympus Rivals", img:"1000 Olympus Rivals.jpg", badge:"", desc:"ဇုစ်ညီအစ်ကိုများ — 1000x ဆုကြီးရှာပါ။" },
+  { title:"Dice Game", img:"Dice.jpg", badge:"NEW", desc:"အန်စာတုံးဂိမ်း — အန်စာတုံးလှိမ့်ပြီး ဆုကြီးရယူပါ။" }
+];
+
+const grid = document.getElementById('gameGrid');
+grid.innerHTML = games.map((g,i)=>`
+  <div class="game-card" onclick="openGameModal(${i})">
+    ${g.badge ? `<span class="badge-top">${g.badge}</span>` : ''}
+    <img src="${g.img}" class="game-img" alt="${g.title}">
+    <div class="game-title">${g.title}</div>
+  </div>
+`).join('');
+
+let currentGame = null;
+function openGameModal(i) {
+  currentGame = games[i];
+  document.getElementById('modalGameArt').innerHTML = `<img src="${currentGame.img}" style="width:100%;height:100%;object-fit:cover;">`;
+  document.getElementById('modalTitle').innerText = currentGame.title;
+  document.getElementById('modalDesc').innerText = currentGame.desc || "";
+  document.getElementById('gameModalBackdrop').classList.add('open');
+}
+function closeGameModal() { document.getElementById('gameModalBackdrop').classList.remove('open'); }
+function startGame() { closeGameModal(); toast(currentGame.title + ' ဖွင့်နေသည်...'); }
+
+function selectCat(el) {
+  document.querySelectorAll('.cat-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('catTitle').innerText = el.querySelector('.cat-label').innerText;
+}
+function selectNav(el) {
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  const lbl = el.querySelector('[data-i18n]');
+  if (lbl) toast(lbl.innerText);
+}
+
+// ===== GAME RECORDING (မှတ်တမ်း) =====
+const records = [
+  { game:"Wealth Coins 2 HOLD AND WIN (1019)", code:"105187652231399130", date:"2026-12-27 23:45:26", bet:10, payout:40, win:30, status:"win" },
+  { game:"African Buffalo", code:"105187652231399131", date:"2026-12-27 22:10:12", bet:20, payout:0, win:-20, status:"lose" },
+  { game:"Fortune Gems 2", code:"105187652231399132", date:"2026-12-27 21:05:44", bet:15, payout:45, win:30, status:"win" },
+  { game:"Gates of Olympus Super...", code:"105187652231399133", date:"2026-12-27 20:30:08", bet:25, payout:0, win:-25, status:"lose" },
+  { game:"Sugar Rush", code:"105187652231399134", date:"2026-12-27 19:15:33", bet:10, payout:80, win:70, status:"win" }
+];
+
+function openRecords() {
+  toggleDrawer();
+  document.getElementById('recBackdrop').classList.add('open');
+  renderRecords();
+}
+function closeRecords() { document.getElementById('recBackdrop').classList.remove('open'); }
+
+function renderRecords() {
+  const list = document.getElementById('recList');
+  list.innerHTML = records.map((r,i)=>`
+    <div class="rec-item" onclick="openDetail(${i})">
+      <div class="info">
+        <b>${r.game}</b>
+        <small>${r.date} • ကုဒ် ${r.code}</small>
+      </div>
+      <div class="${r.status === 'win' ? 'win' : 'lose'}">${r.status === 'win' ? '+' : ''}${r.win}</div>
+    </div>
+  `).join('');
+}
+
+function openDetail(i) {
+  const r = records[i];
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-row"><span class="k">ဂိမ်း:</span><span class="v">${r.game}</span></div>
+    <div class="detail-row"><span class="k">အကောင့်:</span><span class="v">2js416256307</span></div>
+    <div class="detail-row"><span class="k">ပွဲကုဒ်:</span><span class="v">${r.code}</span></div>
+    <div class="detail-row"><span class="k">ပွဲ ID:</span><span class="v">${r.code}</span></div>
+    <div class="detail-row"><span class="k">ကစားချိန်:</span><span class="v">${r.date}+08:00</span></div>
+    <div class="detail-row"><span class="k">ရလဒ်ထွက်ချိန်:</span><span class="v">${r.date}+08:00</span></div>
+    <div class="detail-row"><span class="k">ငွေကြေး:</span><span class="v">MMK</span></div>
+    <div class="detail-row"><span class="k">လောင်းငွေ:</span><span class="v">${r.bet}</span></div>
+    <div class="detail-row"><span class="k">ပြန်ရငွေ:</span><span class="v">${r.payout}</span></div>
+    <div class="detail-row"><span class="k">အနိုင်/အရှုံး:</span><span class="v">${r.win}</span></div>
+    <div class="detail-row"><span class="k">အခြေခံလိုင်း:</span><span class="v">5</span></div>
+    <div class="detail-row"><span class="k">ကစားပုံစံ:</span><span class="v">ပုံမှန်ဂိမ်း</span></div>
+  `;
+  document.getElementById('detailBackdrop').classList.add('open');
+}
+function closeDetail() { document.getElementById('detailBackdrop').classList.remove('open'); }
+
+// ===== WHEEL =====
+const prizes = [
+  { label:"50 K", color:"#ff4d4d" },
+  { label:"100 K", color:"#ffb300" },
+  { label:"500 K", color:"#4caf50" },
+  { label:"1,000 K", color:"#2196f3" },
+  { label:"2,000 K", color:"#9c27b0" },
+  { label:"5,000 K", color:"#ff9800" },
+  { label:"10,000 K", color:"#e91e63" },
+  { label:"50,000 K", color:"#00bcd4" }
+];
+let spinning = false;
+
+function drawWheel() {
+  const c = document.getElementById('wheelCanvas');
+  const ctx = c.getContext('2d');
+  const R = c.width / 2;
+  const n = prizes.length;
+  const step = (2 * Math.PI) / n;
+  ctx.clearRect(0,0,c.width,c.height);
+  for (let i = 0; i < n; i++) {
+    const start = i * step - Math.PI/2 - step/2;
+    const end = start + step;
+    ctx.beginPath();
+    ctx.moveTo(R,R);
+    ctx.arc(R,R,R-2,start,end);
+    ctx.closePath();
+    ctx.fillStyle = prizes[i].color;
+    ctx.fill();
+    ctx.strokeStyle = "#fff8dc";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(R,R);
+    ctx.rotate(start + step/2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 22px Pyidaungsu, sans-serif";
+    ctx.fillText(prizes[i].label, R - 24, 8);
+    ctx.restore();
+  }
+}
+drawWheel();
+
+function openWheel() {
+  toggleDrawer();
+  document.getElementById('wheelBackdrop').classList.add('open');
+  document.getElementById('wheelResult').innerText = "";
+  document.getElementById('wheelCanvas').style.transform = "rotate(0deg)";
+  spinning = false;
+  document.getElementById('spinBtn').disabled = false;
+}
+function closeWheel() {
+  document.getElementById('wheelBackdrop').classList.remove('open');
+}
+function spinWheel() {
+  if (spinning) return;
+  spinning = true;
+  const btn = document.getElementById('spinBtn');
+  btn.disabled = true;
+  const canvas = document.getElementById('wheelCanvas');
+  const n = prizes.length;
+  const winIndex = Math.floor(Math.random() * n);
+  const sliceDeg = 360 / n;
+  const targetDeg = 360 * 5 + (360 - (winIndex * sliceDeg + sliceDeg/2));
+  canvas.style.transform = `rotate(${targetDeg}deg)`;
+  setTimeout(() => {
+    spinning = false;
+    btn.disabled = false;
+    document.getElementById('wheelResult').innerText =
+      (currentLang === 'my' ? "ဆုရရှိသည်: " : "You won: ") + prizes[winIndex].label;
+    toast("🎉 " + prizes[winIndex].label);
+  }, 4100);
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+</script>
+</body>
+</html>
